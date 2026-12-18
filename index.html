@@ -94,7 +94,8 @@
       if (!u) return gecersiz("Üye Bulunamadı", "Bu QR koda ait bir üye kaydı yok.");
       if (!u.aktif) return gecersiz("Üyelik Aktif Değil", (u.ad_soyad || "Bu kişi") + " şu an aktif PİHMED üyesi değil.");
 
-      const kat = (u.kategori || "C").toUpperCase();
+      // Henüz etkinlik yokken kategori belirlenmez (null) ve gösterilmez.
+      const kat = u.kategori ? String(u.kategori).toUpperCase() : null;
       const renk = getComputedStyle(document.documentElement).getPropertyValue("--" + kat).trim() || "#64748B";
       const mezun = (u.uyelik_turu || "mezun") === "mezun";
       const okul = u.okul ? u.okul : "Okul belirtilmemiş";
@@ -107,8 +108,10 @@
       $("govde").innerHTML =
         '<div class="ad">' + esc(u.ad_soyad) + "</div>" +
         '<div class="okul">' + okulCumle + "</div>" +
-        '<div class="kategori" style="border-color:' + renk + ";color:" + renk + '">' +
-          '<span class="harf" style="background:' + renk + '">' + esc(kat) + "</span>" + esc(kat) + " Kategorisi Üye</div>" +
+        (kat
+          ? '<div class="kategori" style="border-color:' + renk + ";color:" + renk + '">' +
+            '<span class="harf" style="background:' + renk + '">' + esc(kat) + "</span>" + esc(kat) + " Kategorisi Üye</div>"
+          : "") +
         '<div class="satir"><span>Üyelik türü</span><b>' + (mezun ? "Mezun" : "Mensup") + "</b></div>" +
         (u.uye_no ? '<div class="satir"><span>Üye no</span><b>' + esc(u.uye_no) + "</b></div>" : "") +
         '<p class="not" style="margin-top:14px">Bu kişi PİHMED üyesidir. Anlaşmalı işletme indiriminden yararlanabilir.</p>';
